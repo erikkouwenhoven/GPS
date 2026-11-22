@@ -78,7 +78,7 @@ class RMCMessage:
                     (long_hemi := self.items[RMCMessage.Coding.index('LONGITUDE_HEMISPHERE')].decode(encoding='utf-8')) and\
                     (lat_val := self.items[RMCMessage.Coding.index('LATITUDE_VALUE')].decode(encoding='utf-8')) and\
                     (lat_hemi := self.items[RMCMessage.Coding.index('LATITUDE_HEMISPHERE')].decode(encoding='utf-8')):
-                return Location(lat_val, lat_hemi, long_val, long_hemi)
+                return Location.from_nmea_msg(lat_val, lat_hemi, long_val, long_hemi)
             return None
         except (ValueError, IndexError):
             return None

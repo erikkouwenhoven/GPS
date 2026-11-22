@@ -1,9 +1,13 @@
+from __future__ import annotations
+from Comm.Messages.nmea_message import NMEAMessage
+
+
 class Location:
     """
     Locatie op de wereldbol. Constructor accepteert NMEA01830 conventie:
 
-        4916.45,N    Latitude 49 deg. 16.45 min North
-        12311.12,W   Longitude 123 deg. 11.12 min West
+        4916.45,N    Latitude (breedtegraad) 49 deg. 16.45 min North
+        12311.12,W   Longitude (lengtegraad) 123 deg. 11.12 min West
 
         Latitude can be both positive and negative, depending on which hemisphere the location is in:
         • Positive (+) latitudes are located in the Northern Hemisphere (north of the equator, from 0° to +90°).
@@ -17,26 +21,19 @@ class Location:
 
     Intern wordt het opgeslagen als floats
     """
-    def __init__(self, lat_str: str, lat_hemi: str, long_str: str, long_hemi: str):
-        self.latitude: float | None = Location.from_nmea0183(lat_str)
-        self.longitude: float | None = Location.from_nmea0183(long_str)
-        if lat_hemi != 'N' and self.latitude:
-            self.latitude = -self.latitude
-        if long_hemi != 'E' and self.longitude:
-            self.longitude = -self.longitude
+    def __init__(self, latitude: float, longitude: float):
+        self.latitude = latitude
+        self.longitude = longitude
 
-    @staticmethod
-    def from_nmea0183(in_str: str) -> float | None:
-        # 2 karakters voor de decimale punt zijn voor de minuten
-        if (dec_pt := in_str.find('.')) != -1:
-            try:
-                val_deg = float(in_str[:dec_pt - 2])
-                val_min = float(in_str[dec_pt - 2:])
-            except ValueError:
-                return None
-            return val_deg + val_min / 60.0
-        else:
-            return None
+    @classmethod
+    def from_nmea_msg(cls, lat_str: str, lat_hemi: str, long_str: str, long_hemi: str) -> Location:
+        latitude: float | None = NMEAMessage.convert_nmea_numeric(lat_str)
+        longitude: float | None = NMEAMessage.convert_nmea_numeric(long_str)
+        if lat_hemi != 'N' and latitude:
+            latitude = -latitude
+        if long_hemi != 'E' and longitude:
+            longitude = -longitude
+        return Location(latitude, longitude)
 
     def __repr__(self):
         return (f"LAT: {abs(self.latitude):.3f} {'N' if self.latitude > 0.0 else 'S'}, "

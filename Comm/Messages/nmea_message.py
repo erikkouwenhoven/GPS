@@ -83,5 +83,18 @@ class NMEAMessage:
         else:
             return []
 
+    @staticmethod
+    def convert_nmea_numeric(in_str: str) -> float | None:
+        # 2 karakters voor de decimale punt zijn voor de minuten
+        if (dec_pt := in_str.find('.')) != -1:
+            try:
+                val_deg = float(in_str[:dec_pt - 2])
+                val_min = float(in_str[dec_pt - 2:])
+            except ValueError:
+                return None
+            return val_deg + val_min / 60.0
+        else:
+            return None
+
     def __repr__(self):
         return str(self.sentence)
