@@ -98,7 +98,7 @@ class GGAMessage:
     def height_unit(self) -> bytes | None:
         try:
             if unit := self.items[GGAMessage.Coding.index('HEIGHT_UNIT')]:
-                return unit
+                return unit.lower()  # anders krijg je M voor meter
             return None
         except (ValueError, IndexError):
             return None

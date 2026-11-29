@@ -27,8 +27,10 @@ class Location:
 
     @classmethod
     def from_nmea_msg(cls, lat_str: str, lat_hemi: str, long_str: str, long_hemi: str) -> Location:
-        latitude: float | None = NMEAMessage.convert_nmea_numeric(lat_str)
-        longitude: float | None = NMEAMessage.convert_nmea_numeric(long_str)
+        if not (latitude := NMEAMessage.convert_nmea_numeric(lat_str)):
+            latitude = 0.0
+        if not (longitude := NMEAMessage.convert_nmea_numeric(long_str)):
+            longitude = 0.0
         if lat_hemi != 'N' and latitude:
             latitude = -latitude
         if long_hemi != 'E' and longitude:
@@ -36,5 +38,5 @@ class Location:
         return Location(latitude, longitude)
 
     def __repr__(self):
-        return (f"LAT: {abs(self.latitude):.3f} {'N' if self.latitude > 0.0 else 'S'}, "
-                f"LONG: {abs(self.longitude):.3f} {'E' if self.latitude > 0.0 else 'W'}")
+        return (f"{abs(self.latitude):.5f} {'N' if self.latitude > 0.0 else 'S'}, "
+                f"{abs(self.longitude):.5f} {'E' if self.latitude > 0.0 else 'W'}")

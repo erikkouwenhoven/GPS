@@ -14,7 +14,9 @@ class WebServer:
         req_handler = RequestHandlers(self.model)
         routes = [
             web.get('/', req_handler.home),
-            web.get('/download', req_handler.handle_download),
+            web.get('/download_raw', req_handler.handle_download_raw),
+            web.get('/download_decimated', req_handler.handle_download_decimated),
+            web.post('/start', req_handler.handle_start),
             web.post('/stop', req_handler.handle_stop),
         ]
         web_app = web.Application()

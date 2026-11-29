@@ -1,7 +1,7 @@
 # XML create: https://docs.python.org/3/library/xml.etree.elementtree.html#building-xml-documents
 # https://gpx.studio/app#10.8/52.1726/4.4756
 #
-from Algorithms.route_decimator import RouteDecimator
+
 from Application.location import Location
 import xml.etree.ElementTree as ET
 
@@ -34,14 +34,9 @@ def export_gpx(locations: list[Location], trip_name: str, gpx_file_name: str) ->
 def import_gpx(gpx_file_name: str) -> list[Location]:
     locations: list[Location] = []
     tree = ET.parse(gpx_file_name)
-    for trk_pt in tree.getroot().find('trk').find('trkseg'):
-        locations.append(Location(float(trk_pt.get('lat')), float(trk_pt.get('lon'))))
+    if trk := tree.getroot().find('trk'):
+        if trk_seg := trk.find('trkseg'):
+            for trk_pt in trk_seg.findall('trkpt'):
+                if (lat := trk_pt.get('lat')) and (lon := trk_pt.get('lon')):
+                    locations.append(Location(float(lat), float(lon)))
     return locations
-
-
-if __name__ == "__main__":
-    locations = import_gpx(r"..\..\data\auto.gpx")
-    route_dec = RouteDecimator(locations)
-    route_dec.decimate()
-    print(f"fractie verwijderen: {sum(route_dec.flag_remove)}/{len(locations)}; {route_dec.flag_remove}")
-    route_dec.dump_result(r"..\..\data\result.csv")

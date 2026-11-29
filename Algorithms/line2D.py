@@ -1,6 +1,9 @@
 from __future__ import annotations
+
+import doctest
 import math
 import numpy as np
+import numpy.typing as npt
 from Algorithms.point2D import Point2D
 
 
@@ -11,14 +14,14 @@ class Line2D:
         self.P2 = P2
 
     @classmethod
-    def from_arrays(cls, P1: np.ndarray, P2: np.ndarray):
+    def from_arrays(cls, P1: npt.NDArray[np.float64], P2: npt.NDArray[np.float64]) -> Line2D:
         return cls(Point2D(P1[0], P1[1]), Point2D(P2[0], P2[1]))
 
     @classmethod
     def from_support_dir(cls, S: Point2D, direction: Point2D):
         return cls(S, S + direction)
 
-    def normal_vector(self) -> np.array:
+    def normal_vector(self) -> np.ndarray:
         normal = np.array((self.P1.y - self.P2.y, self.P2.x - self.P1.x))
         return normal / np.linalg.norm(normal)
 
@@ -26,19 +29,12 @@ class Line2D:
         dir_vec = Point2D(self.P2.x - self.P1.x, self.P2.y - self.P1.y)
         return dir_vec.normalized()
 
-    def normal_form(self) -> np.array:
+    def normal_form(self) -> npt.NDArray[np.float64]:
         return np.array((
             self.P1.y - self.P2.y,
             self.P2.x - self.P1.x,
             self.P1.cross(self.P2))
         )
-
-    def angle_to_ref(self, ref_point: Point2D) -> float:
-        n = np.array((self.P1.y - self.P2.y, -self.P1.x + self.P2.x))
-        n /= np.linalg.norm(n)
-        s = np.dot(np.subtract(self.P1, ref_point), n) * n
-        fi = math.atan2(s[1], s[0])
-        return fi
 
     def intersect(self, other_line: Line2D) -> Point2D | None:
         homogeneous = np.cross(self.normal_form(), other_line.normal_form())
@@ -66,19 +62,6 @@ class Line2D:
     def line_angle(self, other: Line2D) -> float:
         return math.acos(self.direction_vector().dot(other.direction_vector())) * 180 / math.pi
 
-    @staticmethod
-    def internal_points(point1: Point2D, point2: Point2D, extend: int = 0, num: int = 100) -> list[Point2D]:
-        """
-        Array van num 2d-punten op lijnstuk van point1 naar point2.
-        Verder nog een aantal van extend punten aan begin en eind.
-        """
-        direction = point1.as_array() - point2.as_array()
-        length = np.linalg.norm(direction)
-        dir_nrm = direction / length
-        point_array = np.linspace(point1.as_array() + extend * length / num * dir_nrm,
-                                  point2.as_array() - extend * length / num * dir_nrm, num + 2 * extend)
-        return [Point2D(point[0], point[1]) for point in point_array]
-
 
 class LinePiece2D(Line2D):
     """
@@ -99,7 +82,7 @@ class LinePiece2D(Line2D):
     def extend(self, rel_extension: float) -> LinePiece2D:
         return LinePiece2D(self.P1 + (1.0 + rel_extension) * (self.P2 - self.P1), self.P1 - rel_extension * (self.P2 - self.P1))
 
-    def point_distance(self, point: Point2D) -> float:
+    def point_distance(self, point: Point2D) -> float:  # TODO testen
         if (self.P2 - self.P1).dot(point - self.P1) >= 0.0:  # punt in halfvlak begrensd door P1 dat lijnstuk bevat
             if (self.P2 - self.P1).dot(point - self.P2) <= 0.0:  # punt in halfvlak begrensd door P2 dat lijnstuk bevat
                 return super().point_distance(point)
@@ -127,3 +110,14 @@ class Ray(Line2D):
             if self.contains(intersection) and line_piece.contains(intersection):
                 return intersection
         return None
+
+
+if __name__ == "__main__":
+
+    l: LinePiece2D = LinePiece2D(Point2D(0, 0), Point2D(10, 0))
+    p: Point2D = Point2D(5, 0)
+    print(f"dist to ({p}) = {l.point_distance(p)}")
+    p: Point2D = Point2D(-10, 3)
+    print(f"dist to ({p}) = {l.point_distance(p)}")
+    p: Point2D = Point2D(15, 0)
+    print(f"dist to ({p}) = {l.point_distance(p)}")

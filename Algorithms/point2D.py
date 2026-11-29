@@ -1,5 +1,6 @@
 from __future__ import annotations
 import numpy as np
+import numpy.typing as npt
 import math
 
 
@@ -41,7 +42,7 @@ class Point2D:
         return Point2D(self.x / self.norm(), self.y / self.norm())
 
     @classmethod
-    def from_array(cls, array: np.array) -> Point2D:
+    def from_array(cls, array: npt.NDArray[np.float64]) -> Point2D:
         return cls(array[0], array[1])
 
     @classmethod
