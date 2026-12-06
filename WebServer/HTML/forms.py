@@ -2,7 +2,7 @@ from aiohttp import web
 from bs4 import BeautifulSoup
 from datetime import datetime
 from Application.model import Model
-from Utils.convert_speed import kmh_to_knots
+from Utils.constants import kmh_to_knots
 from Utils.utils import pretty_time_diff
 
 
@@ -13,7 +13,6 @@ def main_form(document: str, model: Model):
     soup = BeautifulSoup(s.read(), 'html.parser')
 
     for i, (key, val) in enumerate(model.is_running_connector.items()):
-        print(f"{key}: {val}")
         if conn_label := soup.find(id=f"conn_{i + 1}"):
             conn_label.string = key
             conn_label['style'] = "color: green;" if val else "color: red;"

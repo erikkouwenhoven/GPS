@@ -1,6 +1,5 @@
 import asyncio
 import logging
-
 import serial_asyncio
 from serial.serialutil import SerialException
 
@@ -9,9 +8,9 @@ class AsyncSerialConnector:
     def __init__(self, port, baudrate=9600):
         self.port = port
         self.baudrate = baudrate
-        self.reader = None
-        self.writer = None
-        self.is_running = False
+        self.reader: asyncio.StreamReader | None = None
+        self.writer: asyncio.StreamWriter | None = None
+        self.is_running: bool = False
 
     async def connect(self):
         """Establishes an asynchronous connection to the serial port."""
@@ -29,18 +28,29 @@ class AsyncSerialConnector:
 
     async def read_messages(self, message_callback):
         """Asynchronously reads data line-by-line and triggers a callback function."""
+        buffer = bytearray()
+        delimiter = b"\n"
+
         while self.is_running:
             try:
-                # Execution yields here until a complete NMEA sentence ending in \n arrives
-                line_bytes = await self.reader.readline()
-                if line_bytes:
-                    await message_callback(line_bytes)
+                chunk = await asyncio.wait_for(self.reader.read(128), timeout=0.5)
+                if not chunk:
+                    break
+                buffer.extend(chunk)
 
+                while delimiter in buffer:
+                    line, _, buffer = buffer.partition(delimiter)
+                    if line:
+                        await message_callback(bytes(line))
+
+            except asyncio.TimeoutError:
+                # No new data arrived within timeout; loop around to re-check self.is_running
+                continue
             except asyncio.CancelledError:
                 break
             except Exception as e:
-                print(f"Error reading serial data: {e}")
-                await asyncio.sleep(1)  # Simple retry backoff
+                logging.error(f"Error reading serial data: {e}")
+                await asyncio.sleep(1)
 
     async def write_message(self, line_bytes: bytes):
         """Asynchronously writes data line-by-line and triggers a callback function."""
@@ -52,7 +62,7 @@ class AsyncSerialConnector:
             except asyncio.CancelledError:
                 pass
             except Exception as e:
-                print(f"Error writing serial data: {e}")
+                logging.error(f"Error writing serial data: {e}")
                 await asyncio.sleep(1)  # Simple retry backoff
 
     async def close(self):
@@ -61,4 +71,4 @@ class AsyncSerialConnector:
         if self.writer:
             self.writer.close()
             await self.writer.wait_closed()
-        print("Serial connection closed.")
+        logging.info("Serial connection closed.")

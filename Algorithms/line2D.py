@@ -82,7 +82,7 @@ class LinePiece2D(Line2D):
     def extend(self, rel_extension: float) -> LinePiece2D:
         return LinePiece2D(self.P1 + (1.0 + rel_extension) * (self.P2 - self.P1), self.P1 - rel_extension * (self.P2 - self.P1))
 
-    def point_distance(self, point: Point2D) -> float:  # TODO testen
+    def point_distance(self, point: Point2D) -> float:
         if (self.P2 - self.P1).dot(point - self.P1) >= 0.0:  # punt in halfvlak begrensd door P1 dat lijnstuk bevat
             if (self.P2 - self.P1).dot(point - self.P2) <= 0.0:  # punt in halfvlak begrensd door P2 dat lijnstuk bevat
                 return super().point_distance(point)

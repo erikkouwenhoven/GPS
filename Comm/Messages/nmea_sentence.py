@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 
-class NMEAMessage:
+class NMEASentence:
     """
         http://home.pacific.net.au/~gnb/gps/nmea.html
         $GPGGA: Global Positioning System Fix Data
@@ -66,7 +66,7 @@ class NMEAMessage:
         else:
             return None
 
-    def update_check_sum(self) -> NMEAMessage | None:
+    def update_check_sum(self) -> NMEASentence | None:
         if check_sum := self.calculate_check_sum():
             try:
                 i_end = self.sentence.find(b'*')

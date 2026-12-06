@@ -83,28 +83,3 @@ class AsyncRouteDecimator:
                 p1_loc, p1_pt = p2_loc, p2_pt
                 p2_loc, p2_pt = p3_loc, p3_pt
                 intermediates.clear()
-
-
-# async def gps_sensor_reader(decimator: AsyncRouteDecimator, incoming_fixes: list[Location]):
-#     """Simulates a GPS hardware loop pushing fixes as they arrive."""
-#     for loc in incoming_fixes:
-#         # await asyncio.sleep(0.1)  # Simulate real-time GPS interval
-#         await decimator.push(loc)
-#     await decimator.close()
-#
-#
-# async def downstream_processor(decimator: AsyncRouteDecimator):
-#     """Consumes decimated points immediately as they are yielded."""
-#     async for kept_location in decimator.stream():
-#         print(f"{kept_location[1].x}, {kept_location[1].y}")
-#
-#
-# async def main():
-#     locations = import_gpx(r"..\data\auto.gpx")
-#     decimator = AsyncRouteDecimator(max_queue_size=100)
-#
-#     async with asyncio.TaskGroup() as tg:
-#         tg.create_task(gps_sensor_reader(decimator, locations))
-#         tg.create_task(downstream_processor(decimator))
-#
-# asyncio.run(main())

@@ -1,8 +1,8 @@
 from datetime import datetime
-
 from Algorithms.point2D import Point2D
 from Algorithms.route_decimator import AsyncRouteDecimator
 from Application.location import Location
+from Utils.set_clock import update_time
 
 
 class Model:
@@ -31,6 +31,8 @@ class Model:
         return self.fix_datetime is not None
 
     def set_fix_datetime(self, fix_datetime: datetime):
+        if not self.fix_datetime:  # Eerste keer contact met de GPS
+            update_time(fix_datetime)
         self.fix_datetime = fix_datetime
 
     async def set_reading(self, speed_knots: float, location: Location, decimator: AsyncRouteDecimator) -> None:

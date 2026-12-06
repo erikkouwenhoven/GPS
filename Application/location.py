@@ -1,5 +1,5 @@
 from __future__ import annotations
-from Comm.Messages.nmea_message import NMEAMessage
+from Comm.Messages.nmea_sentence import NMEASentence
 
 
 class Location:
@@ -27,9 +27,9 @@ class Location:
 
     @classmethod
     def from_nmea_msg(cls, lat_str: str, lat_hemi: str, long_str: str, long_hemi: str) -> Location:
-        if not (latitude := NMEAMessage.convert_nmea_numeric(lat_str)):
+        if not (latitude := NMEASentence.convert_nmea_numeric(lat_str)):
             latitude = 0.0
-        if not (longitude := NMEAMessage.convert_nmea_numeric(long_str)):
+        if not (longitude := NMEASentence.convert_nmea_numeric(long_str)):
             longitude = 0.0
         if lat_hemi != 'N' and latitude:
             latitude = -latitude

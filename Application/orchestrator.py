@@ -1,6 +1,5 @@
 import asyncio
 import logging
-
 from Algorithms.route_decimator import AsyncRouteDecimator
 from Application.model import Model
 from Comm.Messages.NMEA_GGA_message import GGAMessage
@@ -9,7 +8,7 @@ from Comm.Messages.NMEA_RMC_message import RMCMessage
 from Comm.Messages.NMEA_VHW_message import VHWMessage
 from Comm.Messages.NMEA_VLW_message import VLWMessage
 from Comm.Messages.NMEA_VTG_message import VTGMessage
-from Comm.Messages.nmea_message import NMEAMessage
+from Comm.Messages.nmea_sentence import NMEASentence
 from Comm.async_serialconnector import AsyncSerialConnector
 from Utils.settings import Settings
 from WebServer.web_server import WebServer
@@ -30,7 +29,7 @@ class Processor:
 
     async def proc_rs422_line(self, line_bytes: bytes) -> None:
         logging.debug(f"Received RS422 Message: {line_bytes!r}")
-        sentence_id = NMEAMessage(line_bytes).sentence_id()
+        sentence_id = NMEASentence(line_bytes).sentence_id()
         if sentence_id == MTWMessage.SENTENCE_ID:
             mtw_msg = MTWMessage(line_bytes)
             self.model.set_water_temp(mtw_msg.temp_in_celsius)
@@ -44,7 +43,7 @@ class Processor:
 
     async def proc_gps_line(self, line_bytes: bytes) -> None:
         logging.debug(f"Received GPS Message: {line_bytes!r}")
-        sentence_id = NMEAMessage(line_bytes).sentence_id()
+        sentence_id = NMEASentence(line_bytes).sentence_id()
         if sentence_id == RMCMessage.SENTENCE_ID:
             logging.debug(f"Processing RMC: {line_bytes!r}")
             rmc_msg = RMCMessage(line_bytes)
@@ -98,7 +97,7 @@ async def main() -> None:
             await asyncio.sleep(3600)  # Keep running indefinitely
 
     except asyncio.exceptions.CancelledError:
-        print("Stopping application...")
+        logging.info("Stopping application...")
     finally:
         await gps_connector.close()
         await rs422_connector.close()
@@ -110,4 +109,4 @@ if __name__ == "__main__":
     try:
         asyncio.run(main())
     except KeyboardInterrupt:
-        print("Application stopped manually.")
+        logging.info("Application stopped manually.")

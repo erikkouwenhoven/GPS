@@ -2,10 +2,10 @@ from __future__ import annotations
 from datetime import datetime
 import pytz
 from Application.location import Location
-from Comm.Messages.nmea_message import NMEAMessage
+from Comm.Messages.NMEA_message import NMEAMessage
 
 
-class RMCMessage:
+class RMCMessage(NMEAMessage):
 
     """"
     http://home.pacific.net.au/~gnb/gps/nmea.html
@@ -42,7 +42,7 @@ class RMCMessage:
     ]
 
     def __init__(self, line: bytes):
-        self.msg = NMEAMessage(line)
+        super().__init__(line)
         self.items = self.msg.items()
 
     def is_complete(self) -> bool:

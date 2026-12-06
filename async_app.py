@@ -12,7 +12,7 @@ def initialize_logging():
         os.mkdir(logging_path)
         print("{} created".format(logging_path))
     filename = os.path.join(logging_path, "log.txt")
-    logging.basicConfig(handlers=[RotatingFileHandler(filename, maxBytes=1000000, backupCount=10)],
+    logging.basicConfig(handlers=[RotatingFileHandler(filename, maxBytes=100000, backupCount=2)],
                         level=logging.DEBUG,
                         format='%(asctime)s %(levelname)-8s %(message)s',
                         datefmt='%Y-%m-%d %H:%M:%S')

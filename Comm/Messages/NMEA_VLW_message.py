@@ -1,7 +1,7 @@
-from Comm.Messages.nmea_message import NMEAMessage
+from Comm.Messages.NMEA_message import NMEAMessage
 
 
-class VLWMessage:
+class VLWMessage(NMEAMessage):
     """
     Dit is een NMEA 0183-datastring van het type VLW, wat staat voor Distance Traveled Through Water.
     Voorbeeld b'$VWVLW,544.3,N,122.85,N,,,,*76\r\n'
@@ -29,14 +29,14 @@ class VLWMessage:
 
 
     def __init__(self, line: bytes):
-        self.msg = NMEAMessage(line)
+        super().__init__(line)
         self.items = self.msg.items()
 
     @property
     def total_dist_in_nm(self) -> float | None:
         try:
             if (total_dist_in_nm := float(self.items[VLWMessage.Coding.index('TOTAL_DIST_VALUE')])) and self.items[
-                VLWMessage.Coding.index('TOTAL_DIST_UNIT')] == 'N':
+                VLWMessage.Coding.index('TOTAL_DIST_UNIT')] == b'N':
                 return total_dist_in_nm
             return None
         except (ValueError, IndexError):
@@ -46,7 +46,7 @@ class VLWMessage:
     def curr_dist_in_nm(self) -> float | None:
         try:
             if (curr_dist_in_nm := float(self.items[VLWMessage.Coding.index('CURR_DIST_VALUE')])) and self.items[
-                VLWMessage.Coding.index('CURR_DIST_UNIT')] == 'N':
+                VLWMessage.Coding.index('CURR_DIST_UNIT')] == b'N':
                 return curr_dist_in_nm
             return None
         except (ValueError, IndexError):

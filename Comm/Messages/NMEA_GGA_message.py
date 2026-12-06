@@ -1,8 +1,8 @@
 from __future__ import annotations
-from Comm.Messages.nmea_message import NMEAMessage
+from Comm.Messages.NMEA_message import NMEAMessage
 
 
-class GGAMessage:
+class GGAMessage(NMEAMessage):
 
     """"
     http://home.pacific.net.au/~gnb/gps/nmea.html
@@ -55,7 +55,7 @@ class GGAMessage:
     ]
 
     def __init__(self, line: bytes):
-        self.msg = NMEAMessage(line)
+        super().__init__(line)
         self.items = self.msg.items()
 
     @property
