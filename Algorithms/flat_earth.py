@@ -11,7 +11,7 @@ where R ≈ 6,371,000 m is the mean Earth radius.
 import math
 from Utils.constants import earth_radius
 from Algorithms.point2D import Point2D
-from Application.location import Location
+from Application.DomainUtil.location import Location
 
 
 class FlatEarthApproximator:

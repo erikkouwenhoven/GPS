@@ -75,7 +75,6 @@ class Point2D:
     def __mul__(self, fac: float) -> Point2D:
         return Point2D(fac * self.x, fac * self.y)
 
-
     def __rmul__(self, fac: float) -> Point2D:
         return Point2D(fac * self.x, fac * self.y)
 

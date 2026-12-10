@@ -3,6 +3,7 @@ from bs4 import BeautifulSoup
 from datetime import datetime
 from Application.model import Model
 from Utils.constants import kmh_to_knots
+from Utils.settings import Settings
 from Utils.utils import pretty_time_diff
 
 
@@ -11,6 +12,12 @@ NO_DATA = '--'
 def main_form(document: str, model: Model):
     s = open(document, "r")
     soup = BeautifulSoup(s.read(), 'html.parser')
+
+    if title_label := soup.find(id="title"):
+        title_label.string = Settings().get_app_name()
+
+    if header_label := soup.find(id="header"):
+        header_label.string = Settings().get_app_name()
 
     for i, (key, val) in enumerate(model.is_running_connector.items()):
         if conn_label := soup.find(id=f"conn_{i + 1}"):

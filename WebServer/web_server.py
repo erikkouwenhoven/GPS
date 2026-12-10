@@ -1,4 +1,5 @@
 import logging
+import socket
 from aiohttp import web
 from Application.model import Model
 from Utils.settings import Settings
@@ -25,10 +26,9 @@ class WebServer:
         # --- Configure AppRunner instead of web.run_app() ---
         self.runner = web.AppRunner(web_app)
         await self.runner.setup()
-        # site = web.TCPSite(self.runner, host=Settings().get_http_host(), port=Settings().get_http_port())
         site = web.TCPSite(self.runner, "0.0.0.0", port=Settings().get_http_port())
         await site.start()
-        logging.debug(f"Web server started at http://{Settings().get_http_host()}:{Settings().get_http_port()}")
+        logging.debug(f"Web server started at http://{socket.gethostname()}:{Settings().get_http_port()}")
 
     async def stop_server(self):
         await self.runner.cleanup()

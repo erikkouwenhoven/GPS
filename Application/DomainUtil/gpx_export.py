@@ -2,7 +2,7 @@
 # https://gpx.studio/app#10.8/52.1726/4.4756
 #
 
-from Application.location import Location
+from Application.DomainUtil.location import Location
 import xml.etree.ElementTree as ET
 
 c_TAGS = {

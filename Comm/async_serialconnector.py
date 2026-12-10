@@ -2,10 +2,11 @@ import asyncio
 import logging
 import serial_asyncio
 from serial.serialutil import SerialException
+from Utils.settings import Settings
 
 
 class AsyncSerialConnector:
-    def __init__(self, port, baudrate=9600):
+    def __init__(self, port, baudrate):
         self.port = port
         self.baudrate = baudrate
         self.reader: asyncio.StreamReader | None = None
@@ -33,7 +34,7 @@ class AsyncSerialConnector:
 
         while self.is_running:
             try:
-                chunk = await asyncio.wait_for(self.reader.read(128), timeout=0.5)
+                chunk = await asyncio.wait_for(self.reader.read(128), timeout=Settings().get_timeout())
                 if not chunk:
                     break
                 buffer.extend(chunk)

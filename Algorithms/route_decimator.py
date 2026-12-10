@@ -3,13 +3,11 @@ from typing import AsyncGenerator
 from Algorithms.flat_earth import FlatEarthApproximator
 from Algorithms.point2D import Point2D
 from Algorithms.line2D import LinePiece2D
-from Application.GPX.gpx_export import import_gpx
-from Application.location import Location
+from Application.DomainUtil.location import Location
+from Utils.settings import Settings
 
 
 class AsyncRouteDecimator:
-    c_TOL_DIST_TO_LINESEGMENT = 1
-    c_TOL_OVERLAP = 2
 
     def __init__(self, max_queue_size: int = 0):
         # max_queue_size > 0 adds automatic backpressure if processing falls behind
@@ -25,7 +23,7 @@ class AsyncRouteDecimator:
 
     async def _wait_next_feasible(self, anchor_pt: Point2D, appr: FlatEarthApproximator) -> tuple[Location, Point2D] | None:
         """
-        Asynchronously waits for pushed locations until one exceeds c_TOL_OVERLAP.
+        Asynchronously waits for pushed locations until one exceeds tol_overlap.
         Returns None when the close sentinel is received.
         """
         while True:
@@ -35,7 +33,7 @@ class AsyncRouteDecimator:
                 return None
 
             pt = appr.get_2d_point(loc)
-            if anchor_pt.dist(pt) >= self.c_TOL_OVERLAP:
+            if anchor_pt.dist(pt) >= Settings().get_tol_overlap():
                 return loc, pt
 
     async def stream(self) -> AsyncGenerator[tuple[Location, Point2D], None]:
@@ -73,7 +71,7 @@ class AsyncRouteDecimator:
             candidates = intermediates + [p2_pt]
             line_piece = LinePiece2D(p1_pt, p3_pt)
 
-            if all(line_piece.point_distance(pt) < self.c_TOL_DIST_TO_LINESEGMENT for pt in candidates):
+            if all(line_piece.point_distance(pt) < Settings().get_tol_dist_linesegment() for pt in candidates):
                 # P2 is redundant; absorb it into intermediates and extend to P3
                 intermediates.append(p2_pt)
                 p2_loc, p2_pt = p3_loc, p3_pt

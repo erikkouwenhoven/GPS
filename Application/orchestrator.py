@@ -16,11 +16,10 @@ from WebServer.web_server import WebServer
 
 class Processor:
     """
-    Doen:
-        RMC message uit elkaar halen
-        Model maken met daarin of er een fix is
-            en de posities opslaan met timestamp
-        Maar eerst voor de test kijken of een VTG message compleet is
+    Het processen van binnenkomende data:
+        Van de ruwe bytes worden de van belang zijnde data-attributen in het model bewaard
+        De GPS-snelheid wordt verpakt in een VTG-bericht en doorgestuurd naar de rs422_connector
+        Punten uit de decimator worden doorgestuurd naar het model
     """
     def __init__(self, rs422_connector: AsyncSerialConnector, decimator: AsyncRouteDecimator, model: Model):
         self.rs422_connector = rs422_connector
@@ -73,6 +72,14 @@ class Processor:
 
 
 async def main() -> None:
+    """
+    De orchestrator instantieert alle belangrijke componenten van de applicatie:
+        - GPS connector voor seriële communicatie
+        - RS422 connector, idem
+        - Web server
+        - Decimator voor in real-time reduceren van het aantal punten
+        - Het model voor gecentraliseerde data-opslag
+    """
     model = Model()
     # Load parameters from your config.ini / settings.py configuration files
     gps_connector = AsyncSerialConnector(port=Settings().get_serial_port("GPS"), baudrate=Settings().get_baudrate("GPS"))
@@ -103,10 +110,3 @@ async def main() -> None:
         await rs422_connector.close()
         await decimator.close()
         await web_server.stop_server()
-
-
-if __name__ == "__main__":
-    try:
-        asyncio.run(main())
-    except KeyboardInterrupt:
-        logging.info("Application stopped manually.")

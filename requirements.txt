@@ -2,3 +2,4 @@ pytz
 aiohttp
 pyserial-asyncio
 beautifulsoup4
+numpy

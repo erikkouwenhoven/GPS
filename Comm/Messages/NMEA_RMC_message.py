@@ -1,7 +1,7 @@
 from __future__ import annotations
 from datetime import datetime
 import pytz
-from Application.location import Location
+from Application.DomainUtil.location import Location
 from Comm.Messages.NMEA_message import NMEAMessage
 
 
